@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d"><title>MARTÍNEZ | Gestión Vehicular</title>
-<link rel="stylesheet" href="/styles.css?v=1.4.7">
+<link rel="stylesheet" href="/styles.css?v=1.5.0">
 </head>
 <body class="auth-locked">
 <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -27,8 +27,9 @@
   <button class="nav" data-page="history"><span>▤</span> Historial técnico</button>
   <button class="nav" data-page="documents"><span>▤</span> Documentos y SOAT</button>
   <button class="nav" data-page="observations"><span>☷</span> Observaciones</button>
+  <button class="nav" data-page="operations"><span>▣</span> Control operativo</button>
   <button class="nav" data-page="settings"><span>⚙</span> Configuración</button>
-  <div class="sidebar-bottom"><div class="status-dot"></div><span>Sistema operativo</span><small id="sideVersion">v1.3.7</small></div>
+  <div class="sidebar-bottom"><div class="status-dot"></div><span>Sistema operativo</span><small id="sideVersion">v1.5.0</small></div>
 </aside>
 <main class="main">
   <header class="topbar"><div><div class="eyebrow">FUNERARIA MARTÍNEZ / OPERACIONES</div><h1 id="pageTitle">Panel general</h1></div><div class="top-actions"><span class="today" id="today"></span><button class="btn btn-light" id="enableNotifications" type="button">🔔 Activar notificaciones</button><button class="btn btn-light" id="exportBtn">↓ Exportar respaldo</button><button class="btn btn-light" id="logoutBtn" type="button">Cerrar sesión</button></div></header>
@@ -66,6 +67,13 @@
     </div>
     <div id="observationVehicleDetail" class="record-detail" hidden></div>
   </section>
+  <section id="page-operations" class="page" hidden>
+    <div class="toolbar"><div><h2>Control operativo de flota</h2><p>Disponibilidad calculada a partir de mantenimientos, inspecciones y observaciones registradas.</p></div><button class="btn btn-light" id="operationsRefresh">↻ Actualizar vista</button></div>
+    <div class="stats" id="operationsStats"></div>
+    <div class="panel"><div class="panel-head"><div><h3>Disponibilidad por vehículo</h3><p>Los estados se calculan con los registros existentes; revisa el detalle antes de retirar una unidad del servicio.</p></div></div><div class="table-wrap"><table><thead><tr><th>VEHÍCULO</th><th>PLACA</th><th>ESTADO OPERATIVO</th><th>MOTIVO / PENDIENTE</th><th>ÚLTIMA REVISIÓN</th></tr></thead><tbody id="availabilityTable"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>Análisis de gastos de mantenimiento</h3><p>Importes registrados en el historial técnico. No incluye gastos que no hayan sido ingresados.</p></div><label class="month-filter">Mes <input id="expenseMonth" type="month"></label></div><div class="stats compact-stats" id="expenseStats"></div><div class="table-wrap"><table><thead><tr><th>VEHÍCULO</th><th>INTERVENCIONES</th><th>MANO DE OBRA</th><th>REPUESTOS</th><th>TOTAL REGISTRADO</th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
+    <div class="notice">Importante: la disponibilidad es una orientación basada en los datos registrados. El sistema no inmoviliza automáticamente un vehículo ni sustituye la autorización del responsable de flota.</div>
+  </section>
   <section id="page-settings" class="page" hidden>
     <div class="toolbar"><div><h2>Configuración del control de aceite</h2><p>Define el intervalo de mantenimiento y los límites del semáforo.</p></div></div>
     <div class="panel"><div class="panel-head"><div><h3>Reglas generales</h3><p>Valores predeterminados para nuevos vehículos y rangos de alerta.</p></div></div>
@@ -90,5 +98,5 @@
 </main>
 <div id="modal" class="modal" hidden><div class="modal-backdrop" data-close></div><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">GESTIÓN DE FLOTA</div><h2 id="modalTitle">Nuevo registro</h2></div><button class="close" data-close>×</button></div><form id="modalForm"><div id="modalFields" class="form-grid"></div><div class="modal-actions"><button type="button" class="btn btn-light" data-close>Cancelar</button><button class="btn btn-primary" type="submit">Guardar registro</button></div></form></div></div>
 <div id="toast" class="toast"></div>
-<script src="/config.js"></script><script src="/app.js?v=1.4.7"></script>
+<script src="/config.js"></script><script src="/app.js?v=1.5.0"></script>
 </body></html>
