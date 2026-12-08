@@ -7,17 +7,53 @@ const today=()=>new Date().toISOString().slice(0,10);
 const dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString('es-PE'):'—';
 const vehicle=id=>DB.vehicles.find(v=>String(v.id)===String(id));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AUTH_KEY='martinez_session_token';
-const authToken=()=>sessionStorage.getItem(AUTH_KEY)||'';
-function showLogin(message='Ingresa tus credenciales para continuar.'){
- const panel=document.getElementById('loginScreen'); if(panel) panel.hidden=false;
- document.body.classList.add('auth-locked');
- const msg=document.getElementById('loginMessage'); if(msg) msg.textContent=message;
+
+async function api(url,opts={}){
+ const headers={
+  'Content-Type':'application/json',
+  ...(opts.headers||{})
+ };
+
+ const r=await fetch(API_BASE+'/api'+url,{
+  ...opts,
+  headers
+ });
+
+ let data={};
+
+ try{
+  data=await r.json();
+ }catch{}
+
+ if(!r.ok){
+  throw Error(data.error||'No se pudo completar la operación');
+ }
+
+ return data;
 }
-function hideLogin(){const panel=document.getElementById('loginScreen');if(panel)panel.hidden=true;document.body.classList.remove('auth-locked');}
-function logout(){sessionStorage.removeItem(AUTH_KEY);DB={vehicles:[],maintenances:[],documents:[],observations:[],weeklyReviews:[],oilCycles:[],settings:{alertDays:30,kmWarning:500}};showLogin('La sesión se cerró correctamente.');}
-async function api(url,opts={}){const headers={'Content-Type':'application/json',...(opts.headers||{})};if(authToken())headers.Authorization=`Bearer ${authToken()}`;const r=await fetch(API_BASE+'/api'+url,{...opts,headers});let data={};try{data=await r.json()}catch{}if(r.status===401){sessionStorage.removeItem(AUTH_KEY);showLogin('Tu sesión venció. Vuelve a iniciar sesión.');}if(!r.ok)throw Error(data.error||'No se pudo completar la operación');return data}
-async function downloadAuthenticated(path,filename){const r=await fetch(API_BASE+path,{headers:{Authorization:`Bearer ${authToken()}`}});if(r.status===401){sessionStorage.removeItem(AUTH_KEY);showLogin('Tu sesión venció. Vuelve a iniciar sesión.');throw new Error('Sesión vencida');}if(!r.ok){let j={};try{j=await r.json()}catch{}throw new Error(j.error||'No se pudo descargar el archivo');}const blob=await r.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url)}
+async function downloadAuthenticated(path,filename){
+
+ const r=await fetch(API_BASE+path);
+
+ if(!r.ok){
+  let j={};
+  try{j=await r.json()}catch{}
+  throw new Error(j.error||'No se pudo descargar el archivo');
+ }
+
+ const blob=await r.blob();
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+
+ link.href=url;
+ link.download=filename;
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ URL.revokeObjectURL(url);
+}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function kmState(rem){const c=DB.settings||{};const orange=Math.max(0,Number(c.orangeMinKm??100));const yellow=Math.max(orange,Number(c.yellowMinKm??500));const green=Math.max(yellow,Number(c.greenMinKm??1500));return rem<=orange?['Cambio urgente','bad']:rem<=yellow?['Pronto cambio','orange']:rem<=green?['En vigilancia','yellow']:['No urgente','ok']}
 function oilDaysLeft(v){const cycle=activeOilCycle(v);const baseDate=cycle?.startDate||v.oilLastDate;if(!baseDate)return null;const d=new Date(baseDate+'T12:00:00');d.setMonth(d.getMonth()+Number(v.oilIntervalMonths||6));return Math.ceil((new Date(d.toDateString())-new Date(new Date().toDateString()))/86400000)}
@@ -403,21 +439,23 @@ window.editWeekly=id=>{const r=DB.weeklyReviews.find(x=>String(x.id)===String(id
  {name:'notes',label:'Observaciones',type:'textarea',value:r.notes,full:true}
 ],data=>api('/weekly-reviews/'+id,{method:'PUT',body:JSON.stringify(data)}))};
 async function refresh(){DB=await api('/data');DB.weeklyReviews=DB.weeklyReviews||[];DB.oilCycles=DB.oilCycles||[];DB.maintenanceAudit=DB.maintenanceAudit||[];render()}
-async function initializeSecureApp(){
- const token=authToken();
- if(!token){showLogin();return;}
- try{await api('/auth/me');hideLogin();await refresh();}
- catch(error){sessionStorage.removeItem(AUTH_KEY);showLogin(error.message||'Inicia sesión para continuar.');}
+async function initializeApp(){
+ try{
+  await refresh();
+  console.log('Sistema iniciado correctamente');
+ }catch(error){
+  console.error('Error al cargar el sistema:',error);
+  toast(error.message);
+ }
 }
-document.getElementById('loginForm')?.addEventListener('submit',async event=>{
- event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');const message=document.getElementById('loginMessage');button.disabled=true;button.textContent='Ingresando…';
- try{const result=await api('/auth/login',{method:'POST',body:JSON.stringify({username:form.elements.username.value.trim(),password:form.elements.password.value})});sessionStorage.setItem(AUTH_KEY,result.token);form.reset();hideLogin();await refresh();toast('Sesión iniciada correctamente');}
- catch(error){if(message)message.textContent=error.message;}
- finally{button.disabled=false;button.textContent='Iniciar sesión';}
-});
-document.getElementById('logoutBtn')?.addEventListener('click',logout);
-initializeSecureApp().catch(error=>showLogin(error.message));
-setInterval(()=>{if(authToken()&&!document.hidden)refresh().catch(()=>{});},30000);
+
+initializeApp();
+
+setInterval(()=>{
+ if(!document.hidden){
+  refresh().catch(error=>console.error(error));
+ }
+},30000);
 // ==========================================
 // NOTIFICACIONES PUSH - MARTÍNEZ VEHICULAR
 // ==========================================
