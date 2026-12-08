@@ -510,16 +510,15 @@ async function activarNotificaciones() {
     }
 
     const response = await fetch(`${API_BASE}/api/push/subscribe`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken()}`
-      },
-      body: JSON.stringify({
-        subscription: subscription.toJSON(),
-        responsibleName: 'Administrador'
-      })
-    });
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    subscription: subscription.toJSON(),
+    responsibleName: 'Administrador'
+  })
+});
 
     const result = await response.json();
 
