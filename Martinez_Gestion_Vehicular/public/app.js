@@ -368,7 +368,7 @@ function documentFormFields(type,vehicleId,existing={}){
   ],
   'Certificado anual GNV':[
    {name:'certifyingEntity',label:'Entidad certificadora autorizada',value:existing.certifyingEntity,required:true},
-   {name:'gasSystem',label:'Sistema de combustible',type:'select',value:'GNV',options:[{value:'GNV',label:'GNV'}]},
+   {name:'gasSystem',label:'Sistema de conbustible',type:'select',value:'GNV',options:[{value:'GNV',label:'GNV'}]},
    {name:'chipCode',label:'Código de chip de control de carga',value:existing.chipCode},
    {name:'cylinderSerial',label:'Número de serie del cilindro',value:existing.cylinderSerial},
    {name:'conversionDate',label:'Fecha de conversión / instalación',type:'date',value:existing.conversionDate}
