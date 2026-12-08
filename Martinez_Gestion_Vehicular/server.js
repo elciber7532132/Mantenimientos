@@ -585,10 +585,6 @@ app.get('/api/push/public-key', (req, res) => {
   res.json({ publicKey: VAPID_PUBLIC_KEY });
 });
 
-app.use('/api', (req, res, next) => {
-  if (req.path === '/health' || req.path === '/auth/login' || req.path === '/auth/me' || req.path === '/push/public-key') return next();
-  return requireAuth(req, res, next);
-});
 
 app.post('/api/push/subscribe', async (req, res) => {
   try {
