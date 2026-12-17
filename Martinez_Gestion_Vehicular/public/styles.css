@@ -163,3 +163,19 @@ body.auth-locked>.sidebar,body.auth-locked>.main{visibility:hidden}
 .expense-status.is-pending{color:#946b13;background:#fff6df}
 .expense-status.is-cancelled{color:#a43d3d;background:#fff0f0}
 @media(max-width:650px){.expense-detail-title{padding:4px 13px 12px;align-items:flex-start;gap:8px;flex-direction:column}}
+
+
+/* Buscador general de vehículos en el Dashboard */
+.dashboard-search{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(280px,1.2fr);gap:20px;align-items:center;margin:18px 0;padding:20px 22px;position:relative;z-index:5}
+.dashboard-search-copy h3{margin:5px 0 4px;font-size:17px;color:var(--ink,#24364b)}
+.dashboard-search-copy p{margin:0;color:var(--muted,#718096);font-size:12px;line-height:1.5}
+.dashboard-search-control{position:relative}
+.dashboard-search-control input{width:100%;height:46px;padding:0 15px;border:1px solid var(--line,#dce4ec);border-radius:10px;background:#fff;color:var(--ink,#24364b);font:inherit;font-size:13px;outline:none}
+.dashboard-search-control input:focus{border-color:#159b91;box-shadow:0 0 0 3px #159b911c}
+.dashboard-search-results{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:330px;overflow:auto;background:#fff;border:1px solid var(--line,#dce4ec);border-radius:11px;box-shadow:0 14px 35px #17283d20;z-index:30}
+.dashboard-search-results[hidden]{display:none}
+.dashboard-search-result{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf1f5;cursor:pointer;color:inherit}
+.dashboard-search-result:last-child{border-bottom:0}.dashboard-search-result:hover{background:#f4f8fa}
+.dashboard-search-result b,.dashboard-search-result small{display:block}.dashboard-search-result b{font-size:12px}.dashboard-search-result small{font-size:10px;color:var(--muted,#718096);margin-top:4px}.dashboard-search-result strong{font-size:10px;color:#16877f;white-space:nowrap}
+.dashboard-search-empty{padding:15px;color:var(--muted,#718096);font-size:12px}
+@media(max-width:700px){.dashboard-search{grid-template-columns:1fr;gap:12px;padding:17px}.dashboard-search-result{align-items:flex-start;flex-direction:column}.dashboard-search-result strong{white-space:normal}}
