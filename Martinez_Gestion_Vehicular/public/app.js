@@ -120,12 +120,45 @@ function renderOperations(){
  });
  const stats=$('#operationsStats'); if(stats) stats.innerHTML=[['Disponibles',rows.filter(x=>x.status==='Disponible').length,'Sin pendientes registrados'],['En mantenimiento',rows.filter(x=>x.status==='En mantenimiento').length,'Órdenes en proceso'],['Requieren revisión',rows.filter(x=>x.status==='Requiere revisión').length,'Pendientes o alertas altas'],['Órdenes abiertas',rows.reduce((n,x)=>n+(DB.maintenances||[]).filter(m=>String(m.vehicleId)===String(x.v.id)&&['Pendiente','En proceso'].includes(m.status||'Realizado')).length,0),'Pendientes y en proceso']].map(x=>`<div class="stat"><div class="stat-top"><span>${x[0]}</span></div><strong>${fmt(x[1])}</strong><small>${x[2]}</small></div>`).join('');
  const table=$('#availabilityTable'); if(table) table.innerHTML=rows.map(x=>`<tr><td class="vehicle-name">${esc(x.v.name)}</td><td>${esc(x.v.plate||'—')}</td><td><span class="pill ${x.tone}">${x.status}</span></td><td>${esc(x.reasons.join(' · ')||'Sin pendientes registrados')}</td><td>${dateFmt(x.review?.date)}</td></tr>`).join('')||emptyRow(5);
- const input=$('#expenseMonth'); if(!input)return; if(!input.value)input.value=new Date().toISOString().slice(0,7);
- const month=input.value,records=(DB.maintenances||[]).filter(m=>String(m.date||'').slice(0,7)===month&&(m.status||'Realizado')!=='Anulado');
- const data=active.map(v=>{const list=records.filter(m=>String(m.vehicleId)===String(v.id));return {v,count:list.length,labor:list.reduce((n,m)=>n+Number(m.laborCost||0),0),parts:list.reduce((n,m)=>n+Number(m.partsCost||0),0),total:list.reduce((n,m)=>n+Number(m.totalCost??m.cost??(Number(m.laborCost||0)+Number(m.partsCost||0))),0)}}).filter(x=>x.count||x.total).sort((a,b)=>b.total-a.total);
- const total=k=>data.reduce((n,x)=>n+x[k],0); const es=$('#expenseStats'); if(es)es.innerHTML=[['Intervenciones',records.length,'Registros no anulados'],['Mano de obra',money(total('labor')),'Importes ingresados'],['Repuestos',money(total('parts')),'Importes ingresados'],['Total registrado',money(total('total')),'Suma del mes']].map(x=>`<div class="stat"><div class="stat-top"><span>${x[0]}</span></div><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
- const et=$('#expenseTable'); if(et)et.innerHTML=data.map(x=>`<tr><td class="vehicle-name">${esc(vehicleLabel(x.v))}</td><td>${fmt(x.count)}</td><td>${money(x.labor)}</td><td>${money(x.parts)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')||emptyRow(5,'No hay gastos registrados para este mes.');
+ renderExpenseAnalysis();
 }
+
+function renderExpenseAnalysis(){
+ const vehicles=$('#expenseVehicle'), types=$('#expenseType');
+ if(!vehicles||!types)return;
+ const selectedVehicle=vehicles.value, selectedType=types.value;
+ const all=(DB.maintenances||[]).filter(m=>(m.status||'Realizado')!=='Anulado');
+ const vehicleOptions=DB.vehicles.map(v=>`<option value="${esc(v.id)}">${esc(vehicleLabel(v))}</option>`).join('');
+ if(vehicles.dataset.ready!=='1'){vehicles.innerHTML='<option value="">Todos los vehículos</option>'+vehicleOptions;vehicles.dataset.ready='1';}
+ const typeNames=[...new Set(all.map(m=>String(m.type||'Sin tipo').trim()))].sort((a,b)=>a.localeCompare(b,'es'));
+ if(types.dataset.ready!=='1'){types.innerHTML='<option value="">Todos los tipos</option>'+typeNames.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');types.dataset.ready='1';}
+ if(selectedVehicle)vehicles.value=selectedVehicle;if(selectedType)types.value=selectedType;
+ const search=($('#expenseSearch')?.value||'').trim().toLocaleLowerCase('es');
+ const from=$('#expenseFrom')?.value||'',to=$('#expenseTo')?.value||'';
+ const filtered=all.filter(m=>{
+  const v=vehicle(m.vehicleId)||{name:'Vehículo',plate:''};
+  const matchText=!search||`${v.name} ${v.plate||''}`.toLocaleLowerCase('es').includes(search);
+  return matchText&&(!vehicles.value||String(m.vehicleId)===vehicles.value)&&(!types.value||String(m.type||'Sin tipo')===types.value)&&(!from||String(m.date||'')>=from)&&(!to||String(m.date||'')<=to);
+ });
+ const sum=(key)=>filtered.reduce((n,m)=>n+Number(m[key]||0),0);
+ const total=m=>Number(m.totalCost??m.cost??(Number(m.laborCost||0)+Number(m.partsCost||0)));
+ const totalCost=filtered.reduce((n,m)=>n+total(m),0);
+ const stats=$('#expenseStats'); if(stats)stats.innerHTML=[
+  ['Intervenciones',fmt(filtered.length),'Servicios no anulados'],
+  ['Mano de obra',money(sum('laborCost')),'Costo acumulado'],
+  ['Repuestos',money(sum('partsCost')),'Costo acumulado'],
+  ['Total registrado',money(totalCost),'Según filtros aplicados']
+ ].map((x,i)=>`<div class="stat expense-stat expense-stat-${i}"><div class="stat-top"><span>${x[0]}</span></div><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+ const grouped=DB.vehicles.map(v=>{const list=filtered.filter(m=>String(m.vehicleId)===String(v.id));return {v,count:list.length,labor:list.reduce((n,m)=>n+Number(m.laborCost||0),0),parts:list.reduce((n,m)=>n+Number(m.partsCost||0),0),total:list.reduce((n,m)=>n+total(m),0)}}).filter(x=>x.count).sort((a,b)=>b.total-a.total);
+ const et=$('#expenseTable');if(et)et.innerHTML=grouped.map(x=>`<tr><td class="vehicle-name">${esc(vehicleLabel(x.v))}</td><td>${fmt(x.count)}</td><td>${money(x.labor)}</td><td>${money(x.parts)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')||emptyRow(5,'No hay gastos que coincidan con los filtros seleccionados.');
+ const chart=$('#expenseChart'),max=Math.max(1,...grouped.map(x=>x.total));
+ if(chart)chart.innerHTML=grouped.length?grouped.slice(0,8).map(x=>`<div class="expense-bar-row"><div class="expense-bar-label"><b>${esc(x.v.name)}</b><span>${esc(x.v.plate||'Sin placa')}</span></div><div class="expense-bar-track"><span style="width:${Math.max(x.total?2:0,x.total/max*100)}%"></span></div><strong>${money(x.total)}</strong></div>`).join(''):'<div class="empty">No hay importes para mostrar con estos filtros.</div>';
+ const period=$('#expensePeriod');if(period)period.textContent=`${filtered.length} registro(s) encontrados · ${grouped.length} vehículo(s) · ${from?dateFmt(from):'Inicio'} al ${to?dateFmt(to):'Hoy / último registro'}`;
+}
+
+
+['expenseSearch','expenseVehicle','expenseType','expenseFrom','expenseTo'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener(id==='expenseSearch'?'input':'change',renderExpenseAnalysis);});
+$('#expenseReset')?.addEventListener('click',()=>{['expenseSearch','expenseVehicle','expenseType','expenseFrom','expenseTo'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});renderExpenseAnalysis();});
 
 function render(){
  const active=DB.vehicles.filter(v=>v.active), alerts=allAlerts(), expired=alerts.filter(a=>a.level==='bad').length;
