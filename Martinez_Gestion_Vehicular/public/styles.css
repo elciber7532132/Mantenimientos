@@ -111,3 +111,40 @@ body.auth-locked>.sidebar,body.auth-locked>.main{visibility:hidden}
 #page-operations .panel{margin-bottom:18px}
 #page-operations .panel-head{align-items:center}
 @media(max-width:700px){.compact-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px}.month-filter{width:100%;justify-content:space-between}.month-filter input{max-width:170px}}
+
+
+/* Analisis de gastos - panel financiero profesional */
+.expense-panel{overflow:hidden}
+.expense-panel>.panel-head{padding:22px 22px 18px}
+.expense-panel .eyebrow{display:block;color:#7890a5;font-size:9px;font-weight:850;letter-spacing:1.3px;margin-bottom:6px}
+.expense-panel .panel-head h3{font-size:19px;color:#20354c;margin:0 0 5px}
+.expense-live-label{white-space:nowrap;color:#18845d;background:#eaf7f0;border:1px solid #d4eddf;padding:8px 11px;border-radius:30px;font-size:10px;font-weight:800}
+.expense-filters{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(160px,1fr) minmax(155px,1fr) minmax(135px,.8fr) minmax(135px,.8fr) auto;gap:11px;align-items:end;padding:17px 20px;background:#f7f9fc;border-top:1px solid #e8edf3;border-bottom:1px solid #e8edf3}
+.expense-filters label{display:flex;flex-direction:column;gap:6px;color:#65758a;font-size:10px;font-weight:800}
+.expense-filters input,.expense-filters select{width:100%;min-width:0;height:39px;border:1px solid #dbe3ec;border-radius:8px;background:#fff;padding:0 10px;color:#293d53;font:inherit;font-size:11px;outline:none}
+.expense-filters input:focus,.expense-filters select:focus{border-color:#5b8b9a;box-shadow:0 0 0 3px #5b8b9a18}
+.expense-reset{height:39px;white-space:nowrap;font-size:10px}
+.expense-period{padding:13px 21px 0;color:#8794a5;font-size:10px;font-weight:650}
+#expenseStats.compact-stats{margin:13px 18px 18px;gap:12px}
+.expense-stat{border:1px solid #e8edf3;border-radius:11px;background:linear-gradient(145deg,#fff,#fbfcfe);box-shadow:0 3px 10px #14283d08}
+.expense-stat strong{font-size:20px;letter-spacing:-.5px}
+.expense-stat-3{background:linear-gradient(145deg,#f0f7f7,#fff);border-color:#d9e9e8}
+.expense-stat-3 strong{color:#176a70}
+.expense-chart-panel{margin:0 20px 20px;padding:17px 18px 18px;border:1px solid #e7edf3;border-radius:12px;background:#fbfcfe}
+.expense-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.expense-section-title h4{font-size:13px;color:#263b52;margin:0 0 4px}
+.expense-section-title p{font-size:10px;color:#8b98a8;margin:0}
+.expense-chart{display:grid;gap:13px}
+.expense-bar-row{display:grid;grid-template-columns:minmax(125px,190px) minmax(80px,1fr) minmax(100px,130px);align-items:center;gap:12px}
+.expense-bar-label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.expense-bar-label b{font-size:10px;color:#34475d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expense-bar-label span{font-size:9px;color:#9aa5b3}
+.expense-bar-track{height:9px;border-radius:20px;background:#e9eef3;overflow:hidden}
+.expense-bar-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2d7880,#70b8b1)}
+.expense-bar-row>strong{text-align:right;font-size:10px;color:#31465b;font-variant-numeric:tabular-nums}
+.expense-table-title{padding:0 21px;margin:0 0 10px}
+.expense-panel .table-wrap{border-top:1px solid #edf1f5}
+.expense-panel table th{background:#f7f9fc;color:#8190a2;font-size:9px;letter-spacing:.65px}
+.expense-panel table td{padding-top:13px;padding-bottom:13px;font-size:11px}
+@media(max-width:1050px){.expense-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.expense-search{grid-column:span 2}}
+@media(max-width:650px){.expense-panel>.panel-head{align-items:flex-start;flex-direction:column}.expense-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px}.expense-search{grid-column:span 2}.expense-reset{width:100%}.expense-bar-row{grid-template-columns:minmax(90px,120px) minmax(55px,1fr) minmax(75px,95px);gap:7px}.expense-bar-row>strong{font-size:9px}.expense-chart-panel{margin:0 12px 16px;padding:13px}.expense-table-title{padding:0 13px}}
