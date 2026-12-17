@@ -25,6 +25,10 @@
   <div id="alertStrip" class="alert-strip" hidden></div>
   <section id="page-dashboard" class="page">
     <div class="welcome"><div><div class="eyebrow light">CONTROL INTEGRAL DE FLOTA</div><h2>Resumen de mantenimiento</h2><p>Supervisa el estado de tus vehículos y anticipa los próximos servicios.</p></div><button class="btn btn-white" id="dashAddMaintenance">＋ Registrar mantenimiento</button></div>
+    <section class="dashboard-search panel" aria-label="Buscador general de vehículos">
+      <div class="dashboard-search-copy"><span class="eyebrow">ACCESO RÁPIDO</span><h3>Buscar vehículo</h3><p>Escribe una placa o el nombre de una unidad para consultar su expediente.</p></div>
+      <div class="dashboard-search-control"><input id="dashboardVehicleSearch" type="search" autocomplete="off" placeholder="Ej. ABC-123 o Camioneta Toyota" aria-label="Buscar vehículo por placa o nombre"><div id="dashboardVehicleResults" class="dashboard-search-results" hidden></div></div>
+    </section>
     <div class="stats" id="stats"></div>
     <div class="dash-grid"><div class="panel"><div class="panel-head"><div><h3>Alertas que requieren atención</h3><p>Vencimientos y servicios próximos</p></div><span class="tag">EN TIEMPO REAL</span></div><div id="alertsList" class="alert-list"></div></div>
     <div class="panel"><div class="panel-head"><div><h3>Estado de la flota</h3><p>Según kilometraje y documentos</p></div></div><div id="fleetStatus" class="fleet-status"></div></div></div>
