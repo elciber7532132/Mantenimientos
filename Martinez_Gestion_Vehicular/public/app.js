@@ -511,6 +511,7 @@ function urlBase64ToUint8Array(base64String) {
 
 async function activarNotificaciones() {
   const button = document.getElementById('enableNotifications');
+  const originalText = button?.textContent || '🔔 Activar notificaciones';
 
   try {
     if (button) {
@@ -518,27 +519,39 @@ async function activarNotificaciones() {
       button.textContent = 'Activando...';
     }
 
+    if (!window.isSecureContext) {
+      throw new Error('Las notificaciones requieren una conexión segura HTTPS.');
+    }
+
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
       throw new Error('Tu navegador no admite notificaciones push.');
     }
 
-    const permission = await Notification.requestPermission();
-
-    if (permission !== 'granted') {
-      throw new Error('Debes permitir las notificaciones en el navegador.');
+    if (!('Notification' in window)) {
+      throw new Error('Este navegador no admite notificaciones.');
     }
 
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      throw new Error('Debes permitir las notificaciones en la configuración del navegador.');
+    }
+
+    // Obtener la clave pública antes de crear la suscripción.
     const keyResponse = await fetch(`${API_BASE}/api/push/public-key`);
     const keyData = await keyResponse.json();
-
     if (!keyResponse.ok || !keyData.publicKey) {
       throw new Error(keyData.error || 'No se pudo obtener la clave pública.');
     }
 
-    const registration = await navigator.serviceWorker.register('/service-worker.js');
+    // Registrar el Service Worker y esperar a que exista uno ACTIVO.
+    await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+    const registration = await navigator.serviceWorker.ready;
+
+    if (!registration || !registration.active) {
+      throw new Error('El servicio de notificaciones todavía no está activo. Actualiza la página e inténtalo nuevamente.');
+    }
 
     let subscription = await registration.pushManager.getSubscription();
-
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -547,36 +560,26 @@ async function activarNotificaciones() {
     }
 
     const response = await fetch(`${API_BASE}/api/push/subscribe`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    subscription: subscription.toJSON(),
-    responsibleName: 'Administrador'
-  })
-});
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription: subscription.toJSON(),
+        responsibleName: 'Administrador'
+      })
+    });
 
     const result = await response.json();
-
     if (!response.ok) {
       throw new Error(result.error || 'No se pudo registrar este dispositivo.');
     }
 
-    if (button) {
-      button.textContent = '🔔 Notificaciones activadas';
-    }
-
+    if (button) button.textContent = '🔔 Notificaciones activadas';
     alert(result.message || '¡Notificaciones activadas correctamente!');
 
   } catch (error) {
     console.error('Error al activar notificaciones:', error);
     alert(error.message || 'Ocurrió un error al activar las notificaciones.');
-
-    if (button) {
-      button.textContent = '🔔 Activar notificaciones';
-    }
-
+    if (button) button.textContent = originalText;
   } finally {
     if (button) button.disabled = false;
   }
