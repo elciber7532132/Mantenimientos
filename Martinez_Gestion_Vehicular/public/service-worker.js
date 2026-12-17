@@ -1,3 +1,14 @@
+// MARTÍNEZ Gestión Vehicular - Service Worker
+self.addEventListener('install', event => {
+  // Permite que la nueva versión se active sin esperar a cerrar todas las pestañas.
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  // Toma el control de las páginas abiertas bajo este alcance.
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener('push', event => {
   let data = {};
   try {
