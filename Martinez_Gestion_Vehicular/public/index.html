@@ -60,7 +60,20 @@
     <div class="toolbar"><div><h2>Control operativo de flota</h2><p>Disponibilidad calculada a partir de mantenimientos, inspecciones y observaciones registradas.</p></div><button class="btn btn-light" id="operationsRefresh">↻ Actualizar vista</button></div>
     <div class="stats" id="operationsStats"></div>
     <div class="panel"><div class="panel-head"><div><h3>Disponibilidad por vehículo</h3><p>Los estados se calculan con los registros existentes; revisa el detalle antes de retirar una unidad del servicio.</p></div></div><div class="table-wrap"><table><thead><tr><th>VEHÍCULO</th><th>PLACA</th><th>ESTADO OPERATIVO</th><th>MOTIVO / PENDIENTE</th><th>ÚLTIMA REVISIÓN</th></tr></thead><tbody id="availabilityTable"></tbody></table></div></div>
-    <div class="panel"><div class="panel-head"><div><h3>Análisis de gastos de mantenimiento</h3><p>Importes registrados en el historial técnico. No incluye gastos que no hayan sido ingresados.</p></div><label class="month-filter">Mes <input id="expenseMonth" type="month"></label></div><div class="stats compact-stats" id="expenseStats"></div><div class="table-wrap"><table><thead><tr><th>VEHÍCULO</th><th>INTERVENCIONES</th><th>MANO DE OBRA</th><th>REPUESTOS</th><th>TOTAL REGISTRADO</th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
+    <div class="panel expense-panel"><div class="panel-head"><div><span class="eyebrow">CONTROL FINANCIERO</span><h3>Análisis de gastos de mantenimiento</h3><p>Consulta y compara los importes registrados por unidad, tipo de servicio y periodo.</p></div><span class="expense-live-label">● Datos registrados</span></div>
+      <div class="expense-filters">
+        <label class="expense-search">Buscar vehículo o placa<input id="expenseSearch" type="search" placeholder="Ej. Crafter, BJQ-848"></label>
+        <label>Vehículo<select id="expenseVehicle"><option value="">Todos los vehículos</option></select></label>
+        <label>Tipo de mantenimiento<select id="expenseType"><option value="">Todos los tipos</option></select></label>
+        <label>Desde<input id="expenseFrom" type="date"></label>
+        <label>Hasta<input id="expenseTo" type="date"></label>
+        <button class="btn btn-light expense-reset" id="expenseReset" type="button">Limpiar filtros</button>
+      </div>
+      <div class="expense-period" id="expensePeriod">Mostrando todos los registros</div>
+      <div class="stats compact-stats" id="expenseStats"></div>
+      <div class="expense-chart-panel"><div class="expense-section-title"><div><h4>Gasto por vehículo</h4><p>Comparación según los filtros seleccionados</p></div></div><div id="expenseChart" class="expense-chart"></div></div>
+      <div class="expense-section-title expense-table-title"><div><h4>Desglose por vehículo</h4><p>Mano de obra, repuestos e importe total</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>VEHÍCULO</th><th>INTERVENCIONES</th><th>MANO DE OBRA</th><th>REPUESTOS</th><th>TOTAL REGISTRADO</th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
     <div class="notice">Importante: la disponibilidad es una orientación basada en los datos registrados. El sistema no inmoviliza automáticamente un vehículo ni sustituye la autorización del responsable de flota.</div>
   </section>
   <section id="page-settings" class="page" hidden>
