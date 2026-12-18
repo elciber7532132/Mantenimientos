@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const app = express();
 app.set('trust proxy', 1);
 const loginAttempts = new Map();
+const driverFormAttempts = new Map();
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const JSON_FILE = path.join(DATA_DIR, 'database.json');
@@ -397,7 +398,7 @@ function pushConfigured() {
   return Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT);
 }
 
-async function sendPushNotification(title, body, url = '/') {
+async function sendPushNotification(title, body, url = '/', tag = 'martinez-alerta') {
   if (!pool || !pushConfigured()) {
     console.log('Push no enviado: faltan base de datos o claves VAPID.');
     return { sent: 0, failed: 0 };
@@ -416,7 +417,7 @@ async function sendPushNotification(title, body, url = '/') {
     try {
       await webpush.sendNotification(
         item.subscription,
-        JSON.stringify({ title, body, url })
+        JSON.stringify({ title, body, url, tag })
       );
       sent++;
     } catch (error) {
@@ -575,7 +576,7 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'Martinez Gestion Vehicular', version: '1.4.0' });
+  res.json({ ok: true, service: 'Martinez Gestion Vehicular', version: '1.6.0' });
 });
 
 app.get('/api/push/public-key', (req, res) => {
@@ -655,7 +656,9 @@ app.post('/api/push/unsubscribe', async (req, res) => {
 
 app.get('/api/data', async (req, res) => {
   try {
-    res.json(await readData());
+    const data = await readData();
+    data.driverNotifications = data.driverNotifications || [];
+    res.json(data);
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -1009,6 +1012,105 @@ app.delete('/api/documents/:id', async (req, res) => {
     res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
+  }
+});
+
+
+// Formulario público para choferes: solo permite crear observaciones, no consultar datos privados.
+app.get('/api/driver-form/vehicles', async (req, res) => {
+  try {
+    const d = await readData();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json((d.vehicles || []).filter(v => v.active !== false).map(v => ({
+      id: v.id, name: v.name, plate: v.plate || ''
+    })));
+  } catch (error) {
+    res.status(500).json({ error: 'No se pudo cargar la lista de vehículos.' });
+  }
+});
+
+app.post('/api/driver-form/observations', async (req, res) => {
+  try {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const recent = driverFormAttempts.get(ip) || [];
+    const allowed = recent.filter(t => now - t < 10 * 60 * 1000);
+    if (allowed.length >= 12) return res.status(429).json({ error: 'Has enviado varios reportes. Inténtalo nuevamente en unos minutos.' });
+    allowed.push(now);
+    driverFormAttempts.set(ip, allowed);
+
+    const b = req.body || {};
+    // Campo señuelo anti-bots: los formularios humanos lo dejan vacío.
+    if (clean(b.website)) return res.status(400).json({ error: 'No se pudo procesar el formulario.' });
+
+    const driverName = clean(b.driverName).slice(0, 100);
+    const text = clean(b.text).slice(0, 2000);
+    if (!driverName || !b.vehicleId || !text) {
+      return res.status(400).json({ error: 'Completa tu nombre, el vehículo y la descripción.' });
+    }
+
+    const d = await readData();
+    const v = (d.vehicles || []).find(x => String(x.id) === String(b.vehicleId) && x.active !== false);
+    if (!v) return res.status(400).json({ error: 'Selecciona un vehículo válido.' });
+
+    const priority = ['Baja', 'Media', 'Alta'].includes(b.priority) ? b.priority : 'Media';
+    const createdAt = new Date().toISOString();
+    const o = {
+      id: uid(), vehicleId: v.id, date: createdAt.slice(0, 10),
+      text, priority, status: 'Pendiente', driverName,
+      source: 'Formulario de chofer', createdAt
+    };
+    d.observations = d.observations || [];
+    d.observations.unshift(o);
+    d.driverNotifications = d.driverNotifications || [];
+    const notification = {
+      id: uid(), observationId: o.id, vehicleId: v.id,
+      title: 'Nueva observación de chofer',
+      body: `${driverName} reportó ${v.name}${v.plate ? ' · ' + v.plate : ''}.`,
+      createdAt, read: false
+    };
+    d.driverNotifications.unshift(notification);
+    d.driverNotifications = d.driverNotifications.slice(0, 300);
+    logActivity(d, 'REPORTE DE CHOFER', v.id, `${driverName}: ${text}`, 'Observación');
+    await writeData(d);
+
+    // Push se envía en segundo plano respecto al guardado: el reporte no se pierde si Push falla.
+    sendPushNotification(
+      'Nueva observación de chofer',
+      `${driverName} · ${v.name}${v.plate ? ' (' + v.plate + ')' : ''}: ${text.slice(0, 120)}`,
+      '/',
+      `observacion-${o.id}`
+    ).catch(error => console.error('No se pudo enviar push de observación:', error));
+
+    res.status(201).json({ ok: true, message: 'Tu observación fue enviada correctamente. Gracias por reportarla.' });
+  } catch (error) {
+    console.error('Error en formulario de chofer:', error);
+    res.status(500).json({ error: 'No se pudo enviar la observación. Inténtalo nuevamente.' });
+  }
+});
+
+app.patch('/api/driver-notifications/:id/read', async (req, res) => {
+  try {
+    const d = await readData();
+    d.driverNotifications = d.driverNotifications || [];
+    const n = d.driverNotifications.find(x => String(x.id) === String(req.params.id));
+    if (!n) return res.status(404).json({ error: 'Notificación no encontrada.' });
+    n.read = true;
+    await writeData(d);
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: 'No se pudo actualizar la notificación.' });
+  }
+});
+
+app.patch('/api/driver-notifications/read-all', async (req, res) => {
+  try {
+    const d = await readData();
+    d.driverNotifications = (d.driverNotifications || []).map(n => ({ ...n, read: true }));
+    await writeData(d);
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: 'No se pudieron actualizar las notificaciones.' });
   }
 });
 
