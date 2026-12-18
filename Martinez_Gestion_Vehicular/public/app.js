@@ -203,6 +203,7 @@ function render(){
  const osv=$('#oilHistoryVehicle')?.value||'all';
  const osb=$('#oilServicesTable'); if(osb) osb.innerHTML=(DB.maintenances||[]).filter(m=>/aceite/i.test(m.type||'')&&(osv==='all'||String(m.vehicleId)===osv)).sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))||String(y.createdAt||'').localeCompare(String(x.createdAt||''))).map(m=>{const v=vehicle(m.vehicleId)||{name:'Vehículo eliminado'};const st=m.status||'Realizado';return `<tr><td>${dateFmt(m.date)}</td><td class="vehicle-name">${esc(vehicleLabel(v))}</td><td>${fmt(m.km)} km</td><td><span class="pill ${st==='Realizado'?'ok':st==='Anulado'?'neutral':'warn'}">${esc(st)}</span></td></tr>`}).join('')||emptyRow(4);
  const vehicleFilter=$('#historyVehicle'); if(vehicleFilter){const old=vehicleFilter.value;vehicleFilter.innerHTML='<option value="all">Todos los vehículos</option>'+DB.vehicles.map(v=>`<option value="${esc(v.id)}">${esc(vehicleLabel(v))}</option>`).join('');vehicleFilter.value=[...vehicleFilter.options].some(o=>o.value===old)?old:'all';}
+ renderDriverNotifications();
 }
 function timelineItems(vid){
  const ok=x=>vid==='all'||String(x.vehicleId)===String(vid);const name=id=>vehicleLabel(vehicle(id)||{name:'Vehículo eliminado'});const items=[];
@@ -492,7 +493,7 @@ function renderDashboardVehicleSearch(){
 $('#dashboardVehicleSearch')?.addEventListener('input',renderDashboardVehicleSearch);
 document.addEventListener('click',e=>{if(!e.target.closest('.dashboard-search')){const box=$('#dashboardVehicleResults');if(box)box.hidden=true;}});
 
-async function refresh(){DB=await api('/data');DB.weeklyReviews=DB.weeklyReviews||[];DB.oilCycles=DB.oilCycles||[];DB.maintenanceAudit=DB.maintenanceAudit||[];render()}
+async function refresh(){DB=await api('/data');DB.weeklyReviews=DB.weeklyReviews||[];DB.oilCycles=DB.oilCycles||[];DB.maintenanceAudit=DB.maintenanceAudit||[];DB.driverNotifications=DB.driverNotifications||[];render()}
 async function initializeApp(){
  try{
   await refresh();
@@ -614,7 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', async () => {
   const el = document.getElementById('sideVersion');
   if (!el) return;
-  const screen = '1.4.0';
+  const screen = '1.6.0';
   el.textContent = `v${screen}`;
   try {
     const r = await fetch((window.API_BASE_URL || '').replace(/\/$/, '') + '/api/health');
@@ -627,3 +628,42 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 $('#expenseMonth')?.addEventListener('change',renderOperations);
 $('#operationsRefresh')?.addEventListener('click',()=>{renderOperations();toast('Vista operativa actualizada')});
+
+
+// CAMPANA: avisos persistentes de reportes enviados por los choferes.
+function renderDriverNotifications(){
+ const all=DB.driverNotifications||[];
+ const unread=all.filter(n=>!n.read);
+ const count=$('#notificationCount'), items=$('#notificationItems');
+ if(count){count.textContent=unread.length>99?'99+':String(unread.length);count.hidden=!unread.length;}
+ if(items){
+  items.innerHTML=all.length?all.slice(0,30).map(n=>`<button type="button" class="notification-item ${n.read?'is-read':'is-unread'}" data-notification-id="${esc(n.id)}" data-vehicle-id="${esc(n.vehicleId)}"><span class="notification-item-dot"></span><span class="notification-item-copy"><b>${esc(n.title||'Nueva observación')}</b><small>${esc(n.body||'Un chofer registró una observación.')}</small><time>${new Date(n.createdAt).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})}</time></span></button>`).join(''):'<div class="notification-empty">Todavía no hay reportes de choferes.</div>';
+ }
+}
+$('#notificationBell')?.addEventListener('click',()=>{
+ const panel=$('#notificationPanel'),open=panel.hidden;
+ panel.hidden=!open;$('#notificationBell').setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.notification-wrap')){
+  const panel=$('#notificationPanel');if(panel)panel.hidden=true;
+  $('#notificationBell')?.setAttribute('aria-expanded','false');
+ }
+});
+$('#notificationItems')?.addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-notification-id]');if(!btn)return;
+ const id=btn.dataset.notificationId,vehicleId=btn.dataset.vehicleId;
+ try{await api('/driver-notifications/'+encodeURIComponent(id)+'/read',{method:'PATCH'});}catch(err){console.error(err);}
+ await refresh();
+ $('#notificationPanel').hidden=true;$('#notificationBell')?.setAttribute('aria-expanded','false');
+ if(vehicleId){showPage('observations');openObservationVehicle(vehicleId);}
+});
+$('#markAllNotifications')?.addEventListener('click',async()=>{
+ try{await api('/driver-notifications/read-all',{method:'PATCH'});await refresh();toast('Notificaciones marcadas como leídas');}
+ catch(err){toast(err.message);}
+});
+$('#copyDriverFormLink')?.addEventListener('click',async()=>{
+ const url=window.location.origin+'/chofer.html';
+ try{await navigator.clipboard.writeText(url);toast('Enlace del formulario copiado. Compártelo con los choferes.');}
+ catch{prompt('Copia este enlace y compártelo con los choferes:',url);}
+});
