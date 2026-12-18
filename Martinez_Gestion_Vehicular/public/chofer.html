@@ -1,1 +1,63 @@
-
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c2d"><title>Reporte de chofer | MARTÍNEZ</title>
+<link rel="stylesheet" href="/styles.css?v=1.6.0">
+<style>
+.driver-page{min-height:100vh;background:#f3f6fa;padding:28px 16px;display:flex;justify-content:center;align-items:flex-start}
+.driver-card{width:min(100%,620px);background:#fff;border:1px solid #e4eaf1;border-radius:18px;padding:28px;box-shadow:0 12px 40px #14253d12}
+.driver-brand{font-weight:800;letter-spacing:.08em;color:#14243a}.driver-brand small{display:block;font-size:11px;color:#78879a;letter-spacing:.16em}
+.driver-card h1{font-size:25px;margin:24px 0 8px;color:#14243a}.driver-card>p{color:#69788b;line-height:1.55;margin:0 0 22px}
+.driver-field{display:grid;gap:7px;margin:16px 0}.driver-field label{font-weight:650;font-size:13px;color:#34445a}.driver-field input,.driver-field select,.driver-field textarea{width:100%;border:1px solid #d8e0e9;border-radius:9px;padding:12px;font:inherit;background:#fff;color:#243348}.driver-field textarea{min-height:125px;resize:vertical}
+.driver-submit{width:100%;border:0;border-radius:10px;padding:14px;background:#183552;color:#fff;font-weight:700;font-size:15px;cursor:pointer}.driver-submit:disabled{opacity:.6;cursor:wait}
+.driver-help{font-size:12px;color:#7b899a;margin-top:14px}.driver-message{padding:13px;border-radius:10px;margin:14px 0;display:none}.driver-message.ok{display:block;background:#e9f8ef;color:#17653a}.driver-message.error{display:block;background:#fff0ee;color:#a33328}
+.driver-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:520px){.driver-card{padding:22px 18px}.driver-card h1{font-size:22px}}
+</style>
+</head>
+<body class="driver-page">
+<main class="driver-card">
+  <div class="driver-brand">MARTÍNEZ<small>GESTIÓN VEHICULAR</small></div>
+  <h1>Reporte de observación del vehículo</h1>
+  <p>Utiliza este formulario para informar fallas, incidencias o situaciones que necesiten revisión. El reporte llegará al área responsable de la flota.</p>
+  <div id="driverMessage" class="driver-message" role="status"></div>
+  <form id="driverForm">
+    <div class="driver-field"><label for="driverName">Nombre del chofer *</label><input id="driverName" name="driverName" maxlength="100" required autocomplete="name" placeholder="Escribe tu nombre"></div>
+    <div class="driver-field"><label for="vehicleId">Vehículo / placa *</label><select id="vehicleId" name="vehicleId" required><option value="">Cargando vehículos...</option></select></div>
+    <div class="driver-field"><label for="priority">Prioridad</label><select id="priority" name="priority"><option>Media</option><option>Alta</option><option>Baja</option></select></div>
+    <div class="driver-field"><label for="reportText">Describe la observación *</label><textarea id="reportText" name="text" maxlength="2000" required placeholder="Indica qué sucede, desde cuándo y si afecta el funcionamiento del vehículo."></textarea></div>
+    <div class="driver-honeypot" aria-hidden="true"><label for="website">No completar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <button id="driverSubmit" class="driver-submit" type="submit">Enviar observación</button>
+  </form>
+  <div class="driver-help">La información se registrará en el sistema de gestión vehicular. Si se trata de una emergencia, comunícate directamente con tu encargado.</div>
+</main>
+<script src="/config.js"></script>
+<script>
+(() => {
+ const API=(window.API_BASE_URL||'').replace(/\/$/,'');
+ const form=document.getElementById('driverForm'), select=document.getElementById('vehicleId');
+ const message=document.getElementById('driverMessage'), button=document.getElementById('driverSubmit');
+ function show(text,type){message.textContent=text;message.className='driver-message '+type;}
+ async function loadVehicles(){
+  try{
+   const r=await fetch(API+'/api/driver-form/vehicles',{cache:'no-store'}), data=await r.json();
+   if(!r.ok)throw new Error(data.error||'No se pudo cargar la lista.');
+   select.innerHTML='<option value="">Selecciona tu vehículo</option>'+data.map(v=>'<option value="'+String(v.id).replace(/"/g,'&quot;')+'">'+(v.name+' · '+(v.plate||'Sin placa')).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>').join('');
+   if(!data.length)select.innerHTML='<option value="">No hay vehículos activos</option>';
+  }catch(e){select.innerHTML='<option value="">No se pudo cargar la lista</option>';show(e.message,'error');}
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();button.disabled=true;button.textContent='Enviando...';message.className='driver-message';
+  const payload=Object.fromEntries(new FormData(form).entries());
+  try{
+   const r=await fetch(API+'/api/driver-form/observations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const data=await r.json();if(!r.ok)throw new Error(data.error||'No se pudo enviar el reporte.');
+   show(data.message||'Observación enviada correctamente.','ok');form.reset();await loadVehicles();
+  }catch(err){show(err.message,'error');}
+  finally{button.disabled=false;button.textContent='Enviar observación';}
+ });
+ loadVehicles();
+})();
+</script>
+</body></html>
