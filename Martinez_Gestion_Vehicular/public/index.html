@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d"><title>MARTÍNEZ | Gestión Vehicular</title>
-<link rel="stylesheet" href="/styles.css?v=1.5.0">
+<link rel="stylesheet" href="/styles.css?v=1.6.0">
 </head>
 <body>
 <aside class="sidebar">
@@ -18,13 +18,13 @@
   <button class="nav" data-page="observations"><span>☷</span> Observaciones</button>
   <button class="nav" data-page="operations"><span>▣</span> Control operativo</button>
   <button class="nav" data-page="settings"><span>⚙</span> Configuración</button>
-  <div class="sidebar-bottom"><div class="status-dot"></div><span>Sistema operativo</span><small id="sideVersion">v1.5.0</small></div>
+  <div class="sidebar-bottom"><div class="status-dot"></div><span>Sistema operativo</span><small id="sideVersion">v1.6.0</small></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div><div class="eyebrow">FUNERARIA MARTÍNEZ / OPERACIONES</div><h1 id="pageTitle">Panel general</h1></div><div class="top-actions"><span class="today" id="today"></span><button class="btn btn-light" id="enableNotifications" type="button">🔔 Activar notificaciones</button><button class="btn btn-light" id="exportBtn">↓ Exportar respaldo</button><button class="btn btn-light" id="logoutBtn" type="button">Cerrar sesión</button></div></header>
+  <header class="topbar"><div><div class="eyebrow">FUNERARIA MARTÍNEZ / OPERACIONES</div><h1 id="pageTitle">Panel general</h1></div><div class="top-actions"><span class="today" id="today"></span><div class="notification-wrap"><button class="btn btn-light notification-bell" id="notificationBell" type="button" aria-label="Notificaciones" aria-expanded="false">🔔 <span id="notificationCount" class="notification-count" hidden>0</span></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><b>Notificaciones de choferes</b><button type="button" id="markAllNotifications" class="link-btn">Marcar todas leídas</button></div><div id="notificationItems"></div></div></div><button class="btn btn-light" id="enableNotifications" type="button">🔔 Activar notificaciones</button><button class="btn btn-light" id="exportBtn">↓ Exportar respaldo</button><button class="btn btn-light" id="logoutBtn" type="button">Cerrar sesión</button></div></header>
   <div id="alertStrip" class="alert-strip" hidden></div>
   <section id="page-dashboard" class="page">
-    <div class="welcome"><div><div class="eyebrow light">CONTROL INTEGRAL DE FLOTA</div><h2>Resumen de mantenimiento</h2><p>Supervisa el estado de tus vehículos y anticipa los próximos servicios.</p></div><button class="btn btn-white" id="dashAddMaintenance">＋ Registrar mantenimiento</button></div>
+    <div class="welcome"><div><div class="eyebrow light">CONTROL INTEGRAL DE FLOTA</div><h2>Resumen de mantenimiento</h2><p>Supervisa el estado de tus vehículos y anticipa los próximos servicios.</p></div><div class="welcome-actions"><button class="btn btn-white" id="copyDriverFormLink" type="button">↗ Copiar enlace para choferes</button><button class="btn btn-white" id="dashAddMaintenance">＋ Registrar mantenimiento</button></div></div>
     <section class="dashboard-search panel" aria-label="Buscador general de vehículos">
       <div class="dashboard-search-copy"><span class="eyebrow">ACCESO RÁPIDO</span><h3>Buscar vehículo</h3><p>Escribe una placa o el nombre de una unidad para consultar su expediente.</p></div>
       <div class="dashboard-search-control"><input id="dashboardVehicleSearch" type="search" autocomplete="off" placeholder="Ej. ABC-123 o Camioneta Toyota" aria-label="Buscar vehículo por placa o nombre"><div id="dashboardVehicleResults" class="dashboard-search-results" hidden></div></div>
@@ -106,5 +106,5 @@
 </main>
 <div id="modal" class="modal" hidden><div class="modal-backdrop" data-close></div><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">GESTIÓN DE FLOTA</div><h2 id="modalTitle">Nuevo registro</h2></div><button class="close" data-close>×</button></div><form id="modalForm"><div id="modalFields" class="form-grid"></div><div class="modal-actions"><button type="button" class="btn btn-light" data-close>Cancelar</button><button class="btn btn-primary" type="submit">Guardar registro</button></div></form></div></div>
 <div id="toast" class="toast"></div>
-<script src="/config.js"></script><script src="/app.js?v=1.5.0"></script>
+<script src="/config.js"></script><script src="/app.js?v=1.6.0"></script>
 </body></html>
