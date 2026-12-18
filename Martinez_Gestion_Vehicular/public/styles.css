@@ -179,3 +179,31 @@ body.auth-locked>.sidebar,body.auth-locked>.main{visibility:hidden}
 .dashboard-search-result b,.dashboard-search-result small{display:block}.dashboard-search-result b{font-size:12px}.dashboard-search-result small{font-size:10px;color:var(--muted,#718096);margin-top:4px}.dashboard-search-result strong{font-size:10px;color:#16877f;white-space:nowrap}
 .dashboard-search-empty{padding:15px;color:var(--muted,#718096);font-size:12px}
 @media(max-width:700px){.dashboard-search{grid-template-columns:1fr;gap:12px;padding:17px}.dashboard-search-result{align-items:flex-start;flex-direction:column}.dashboard-search-result strong{white-space:normal}}
+
+
+/* Notificaciones de reportes de choferes */
+.top-actions{position:relative}
+.notification-wrap{position:relative;display:inline-flex}
+.notification-bell{position:relative;min-width:44px;font-size:18px;padding:9px 12px}
+.notification-count{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#d94841;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff}
+.notification-count[hidden]{display:none}
+.notification-panel{position:absolute;z-index:1000;right:0;top:calc(100% + 10px);width:min(390px,calc(100vw - 28px));max-height:470px;overflow:auto;background:#fff;border:1px solid #dfe6ee;border-radius:13px;box-shadow:0 16px 45px #10243b24}
+.notification-panel[hidden]{display:none}
+.notification-panel-head{position:sticky;top:0;background:#fff;border-bottom:1px solid #e8edf2;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.notification-panel-head .link-btn{font-size:11px;white-space:nowrap}
+.notification-item{width:100%;border:0;border-bottom:1px solid #edf1f5;background:#fff;text-align:left;padding:13px 15px;display:flex;gap:10px;cursor:pointer;color:#26384d}
+.notification-item:hover{background:#f6f9fc}
+.notification-item.is-unread{background:#f0f6fc}
+.notification-item-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#d5dde6;margin-top:5px}
+.notification-item.is-unread .notification-item-dot{background:#e08a2e}
+.notification-item-copy{display:grid;gap:4px;min-width:0}
+.notification-item-copy b{font-size:12px}
+.notification-item-copy small{font-size:12px;line-height:1.4;color:#637287}
+.notification-item-copy time{font-size:10px;color:#8995a4}
+.notification-empty{padding:25px 16px;text-align:center;color:#78879a;font-size:12px}
+.welcome-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){
+ .top-actions{flex-wrap:wrap;justify-content:flex-end}
+ .notification-panel{position:fixed;right:12px;top:72px}
+ .welcome-actions{margin-top:14px}
+}
